@@ -21,44 +21,38 @@
 #include <Parsers.h>
 #include <Weather.h>
 
-//#include <Wire.h> has been used for I2C monochrome display with U8g2lib
-//#include <U8g2lib.h>
 #include <Nabby.h>
+
+#define VERSION "29Nov2026"
+String version;
 
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7789.h>
 
-#include <SPI.h>
+//#include <SPI.h>
 
-//#define TFT_CS   5
-//#define TFT_DC   2
-//#define TFT_RST  3
 #define TFT_MOSI D10
-#define TFT_SCK  D8
-#define TFT_CS   D1
-#define TFT_DC   D2
-#define TFT_RST  D3
+#define TFT_SCK D8
+#define TFT_CS D1
+#define TFT_DC D2
+#define TFT_RST D3
 
-#define BLACK   0x0000
-#define WHITE   0xFFFF
-#define RED     0xF800
-#define GREEN   0x07E0
-#define BLUE    0x001F
-#define YELLOW  0xFFE0
-#define CYAN    0x07FF
+#define SCREEN_WIDTH 240
+#define SCREEN_HEIGHT 240
+
+#define BLACK 0x0000
+#define WHITE 0xFFFF
+#define RED 0xF800
+#define GREEN 0x07E0
+#define BLUE 0x001F
+#define YELLOW 0xFFE0
+#define CYAN 0x07FF
 #define MAGENTA 0xF81F
-
-// U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(U8G2_R1, U8X8_PIN_NONE); // 128x64 display. Used in the first version of Nabby blinking eyes with a 128x64 OLED display. 
-// The 128x64 display with SSD1306 controller is connected to the XIAO ESP32C6 board via I2C (SDA=22, SCL=23).
-#define SCREEN_WIDTH 64
-#define SCREEN_HEIGHT 128
+#define TFT_GREY 0x5AEB
 
 // The Adafruit_ST7789 library is used for the 240x240 color TFT display with ST7789 controller, connected to the XIAO ESP32C6 board via SPI
 // Display type is: 1.3 inch IPS-TFT Display 240*240 pixels - SPI - ST7789V3 - 3.3V (Tinytronics) .
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
-
-#define VERSION "30Okt2026"
-String version;
 
 // Initialize the command parsers using the start, end, delimiting characters
 // A seperate parser is instantiated for UDP. This is strictly not neccesry, but had advantages like:
@@ -186,7 +180,7 @@ void eyes(int mood)
     u8g2.drawTriangle(
         LEFT_EYE_X - EYE_WIDTH - 1, LEFT_EYE_Y + 2,
         LEFT_EYE_X - EYE_WIDTH - 1, LEFT_EYE_Y - EYE_HEIGHT,
-        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y - EYE_HEIGHT);
+        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y - EYE_HEIGHT);#define TFT_GREY 0x5AEB // New colour
     u8g2.drawTriangle(
         RIGHT_EYE_X + EYE_WIDTH + 1, RIGHT_EYE_Y + 2,
         RIGHT_EYE_X + EYE_WIDTH + 1, RIGHT_EYE_Y - EYE_HEIGHT,
@@ -247,63 +241,30 @@ void setup()
 
   dcp_udp.addParser("inf", getInfo);
 
-  //gpio_set_drive_capability(GPIO_NUM_22, GPIO_DRIVE_CAP_2); // Set GPIO22 drive capability to default (medium)
-//  gpio_set_drive_capability(GPIO_NUM_23, GPIO_DRIVE_CAP_2); // Set GPIO23 drive capability to default (medium)
+  // gpio_set_drive_capability(GPIO_NUM_22, GPIO_DRIVE_CAP_2); // Set GPIO22 drive capability to default (medium)
+  //  gpio_set_drive_capability(GPIO_NUM_23, GPIO_DRIVE_CAP_2); // Set GPIO23 drive capability to default (medium)
 
   pinMode(LED_BUILTIN, OUTPUT); // GPIO2 is connected to the on-board LED on the XIAO ESP32C6 board
   // pinMode(21, OUTPUT);          // GPIO21 is connected to the external LED connected to the XIAO ESP32C6 board
 
   pinMode(A0, INPUT); // Configure A0 as ADC input for Battery measurement
 
-  /*
-  gpio_reset_pin(GPIO_NUM_22); // disable old pin function on GPIO22
-  gpio_reset_pin(GPIO_NUM_23); // disable old pin function on GPIO23
-  pinMode(22, OUTPUT); // SDA on the XIAO ESP32C6 board
-  pinMode(23, OUTPUT); // SCL on the XIAO ESP32C6 board
-  Wire.begin(22, 23, 100000); // XIAO ESP32C6: SDA=22, SCL=23, 100kHz
-
-  u8g2.setBusClock(100000);
-  u8g2.begin();
-  u8g2.clearBuffer();
-
-  u8g2.setFlipMode(1); // flip the display vertically
-  u8g2.setDrawColor(0);
-  u8g2.drawXBM(10, 20, nabbyBW100x61_width, nabbyBW100x61_height, nabbyBW100x61_bits);
-
-  u8g2.sendBuffer();
-*/
-
-  tft.init(240,240);
-  tft.fillScreen(BLACK);  
+  tft.init(SCREEN_WIDTH, SCREEN_HEIGHT);
+  tft.fillScreen(BLACK);
   tft.setRotation(1);
 
-  tft.setTextSize(1);
-  tft.setCursor(5,10);
-  tft.setTextColor(WHITE, BLACK);
-  tft.println("Nabby-tiny - Hallo hallo" );
-
   tft.setTextSize(2);
-  tft.setCursor(10,50);
-  tft.setTextColor(RED, BLACK);
-  tft.println("Rood" );
+  tft.setCursor(50,1);
+  tft.setTextColor(WHITE, BLACK);
+ // tft.setTextColor()
+  tft.println("Nabby-tiny" );
 
-  tft.setTextSize(3);
-  tft.setCursor(10,100);
-  tft.setTextColor(YELLOW, BLACK);
-  tft.println("Geel" );
-
-  //tft.drawGrayscaleBitmap(10, 120, nabbyBW100x61_bits, nabbyBW100x61_width, nabbyBW100x61_height);
-  tft.drawBitmap(10, 120, nabbyBW100x61_bits, nabbyBW100x61_width, nabbyBW100x61_height, WHITE);
-
-
-
-
+  // tft.drawGrayscaleBitmap(10, 120, nabbyBW100x61_bits, nabbyBW100x61_width, nabbyBW100x61_height);
+  // tft.drawBitmap(10, 120, nabbyBW100x61_bits, nabbyBW100x61_width, nabbyBW100x61_height, WHITE);
+  tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
 
   get_weather_data(); // get the weather data from the open-meteo API
   Serial.println("end of setup()");
-
-
-
 }
 
 int i = 0;
@@ -311,7 +272,7 @@ char c;
 
 void loop()
 {
- // eyes(i);
+  // eyes(i);
   i++;
   if (i > 5)
   {
@@ -331,18 +292,12 @@ void loop()
   }
   float Vbattf = 2 * Vbatt / 16 / 1000.0; // Adjust for 1:2 divider and convert to volts
 
-  #define BATT_MIN 3.3
-  #define BATT_MAX 4.2
+#define BATT_MIN 3.3
+#define BATT_MAX 4.2
   int barWidth = ((Vbattf - BATT_MIN) / (BATT_MAX - BATT_MIN)) * (SCREEN_WIDTH - 10); // Calculate the width of the battery bar based on voltage
 
-  Serial.printf("Battery Voltage: %.3f V   %d\n", Vbattf, barWidth);              // Output voltage to 3 decimal places
+  // Serial.printf("Battery Voltage: %.3f V   %d\n", Vbattf, barWidth);              // Output voltage to 3 decimal places
 
-  /*  
-  u8g2.setDrawColor(0);
-  u8g2.drawBox(10, SCREEN_HEIGHT - 10, SCREEN_WIDTH - 5, 10); // erase bar
-  u8g2.setDrawColor(1);
-  u8g2.drawBox(10, SCREEN_HEIGHT - 5, barWidth, 3); // draw a bar to indicate battery voltage
-*/
   delay(500);
 
   while (Serial.available() > 0)
