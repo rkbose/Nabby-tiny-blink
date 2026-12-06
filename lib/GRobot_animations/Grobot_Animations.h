@@ -51,7 +51,6 @@ class GrobotEyes{
         //the base state of an emotion, so that blinking wont affect the angry eyes
         EyeState baseL, baseR;
 
-
         //eye definitons
         //light green color for grobot's inner eye 
         //it looks way different on my tft and pc so you might need to change it as per your needs

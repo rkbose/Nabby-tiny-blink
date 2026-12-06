@@ -25,14 +25,16 @@
 //animation Defaults
 #define DEFAULT_STIFFNESS 180.0
 #define DEFAULT_DAMPING 15.0
-#define DEFAULT_BLINK_TIME 10000//3000
-#define DEFAULT_BLINK_DELAY 200
+#define DEFAULT_BLINK_TIME 12000   //  every 12 seconds eyes will blink. Note the random values.
+#define DEFAULT_BLINK_TIME_RANDOM 3000 // default value will be range from:  subtracted to added value to get the final blink time
+
+#define DEFAULT_BLINK_DELAY 200 // 200 milliseconds for the eyelid to close and open. Note the random values.
+#define DEFAULT_BLINK_DELAY_RANDOM 50  // default value will be range from subtracted to added value to get the final delay time
 
 //for animating the actual canvas 
 #define CANVAS_STIFFNESS 140.0
 #define CANVAS_DAMPING  18.0
 
 //interval between the moods change
-#define DEFAULT_MOOD_INTERVAL 10000 // 5000
-
+//#define DEFAULT_MOOD_INTERVAL 10000 // This is used in case moodSwitch()is called for automatic moodswitching. 
 #endif

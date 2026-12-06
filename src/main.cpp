@@ -58,7 +58,8 @@ GFXcanvas1 canvas(240, 120); // Create a canvas for drawing graphics
 
 // Initialize GrobotEyes(eyeColor, backgroundColor)
 // 0x97E0 is some kind of Green(looked good to me), 0x0000 is Black
-GrobotEyes eyes(0x97E0, 0x0000);
+GrobotEyes eyes(WHITE, BLACK);
+//GrobotEyes eyes(0x97E0, 0x0000);
 
 uint32_t lastMoodSwitch = 0;
 uint32_t moodSwitchInterval = 5000;
@@ -264,13 +265,14 @@ void setup()
   tft.setRotation(1);
 
   tft.setTextSize(2);
-  tft.setCursor(50, 1);
+  tft.setCursor(50, 200);
   tft.setTextColor(WHITE, BLACK);
   tft.println("Nabby-tiny");
 
+
   //  tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
   // sets initial emotion to be neutral
-  eyes.setEmotion(MOOD_NEUTRAL);
+ // eyes.setEmotion(MOOD_NEUTRAL);
 
   get_weather_data(); // get the weather data from the open-meteo API
   Serial.println("end of setup()");
