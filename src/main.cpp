@@ -23,13 +23,14 @@
 
 #include <Nabby.h>
 
-#define VERSION "29Nov2026"
+#define VERSION "6Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7789.h>
 
-//#include <SPI.h>
+#include <Grobot_Animations.h>
+// #include <SPI.h>
 
 #define TFT_MOSI D10
 #define TFT_SCK D8
@@ -53,6 +54,15 @@ String version;
 // The Adafruit_ST7789 library is used for the 240x240 color TFT display with ST7789 controller, connected to the XIAO ESP32C6 board via SPI
 // Display type is: 1.3 inch IPS-TFT Display 240*240 pixels - SPI - ST7789V3 - 3.3V (Tinytronics) .
 Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST);
+GFXcanvas1 canvas(240, 120); // Create a canvas for drawing graphics
+
+// Initialize GrobotEyes(eyeColor, backgroundColor)
+// 0x97E0 is some kind of Green(looked good to me), 0x0000 is Black
+GrobotEyes eyes(0x97E0, 0x0000);
+
+uint32_t lastMoodSwitch = 0;
+uint32_t moodSwitchInterval = 5000;
+int moodIndex = 0; // using a consistent index name
 
 // Initialize the command parsers using the start, end, delimiting characters
 // A seperate parser is instantiated for UDP. This is strictly not neccesry, but had advantages like:
@@ -126,7 +136,7 @@ void eyes(int mood)
 {
   char *TextString;
 
-  u8g2.setDrawColor(1);
+  u8g2.setDrawColor(1);1000
   u8g2.drawBox(LEFT_EYE_X - 4, LEFT_EYE_Y - 6, 30, 15); // draw a filled box to clear the eyes
   u8g2.setDrawColor(0);                                 // set draw color to black for the eyes
 
@@ -202,7 +212,7 @@ void eyes(int mood)
         RIGHT_EYE_X - EYE_WIDTH - 1, RIGHT_EYE_Y + EYE_HEIGHT + 1);
     TextString = "DEVELISH";
     break;
-
+#include <Grobot_Animations.h>
   default:
     break;
   }
@@ -254,17 +264,69 @@ void setup()
   tft.setRotation(1);
 
   tft.setTextSize(2);
-  tft.setCursor(50,1);
+  tft.setCursor(50, 1);
   tft.setTextColor(WHITE, BLACK);
- // tft.setTextColor()
-  tft.println("Nabby-tiny" );
+  tft.println("Nabby-tiny");
 
-  // tft.drawGrayscaleBitmap(10, 120, nabbyBW100x61_bits, nabbyBW100x61_width, nabbyBW100x61_height);
-  // tft.drawBitmap(10, 120, nabbyBW100x61_bits, nabbyBW100x61_width, nabbyBW100x61_height, WHITE);
-  tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
+  //  tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
+  // sets initial emotion to be neutral
+  eyes.setEmotion(MOOD_NEUTRAL);
 
   get_weather_data(); // get the weather data from the open-meteo API
   Serial.println("end of setup()");
+}
+
+void moodSwitch(void)
+{
+  // Switch through built-in moods
+  // static const MoodData moods[] = {MOOD_NEUTRAL, MOOD_HAPPY, MOOD_ANGRY, MOOD_SAD, MOOD_WINK};
+  // const int numMoods = sizeof(moods)/sizeof(moods[0]);
+  // moodIndex = (moodIndex + 1) % numMoods;
+
+  // eyes.setEmotion(moods[moodIndex]);
+  // eyes.lookAt(random(-30, 31), random(-20, 21));
+
+  // lastMoodSwitch = millis();
+  // moodSwitchInterval = random(5000, 8000);
+
+  static int stage = 0;
+  stage++;
+  if (stage > 3)
+    stage = 0;
+
+  switch (stage)
+  {
+  case 0:
+    // 1. Standard Symmetric Mood
+    eyes.setEmotion(MOOD_NEUTRAL);
+    Serial.println("Mood: (Neutral,Neutral)");
+    break;
+
+  case 5:
+    // 2. Asymmetric Mood: The "Wink"
+    // Left eye stays Neutral, Right eye uses our new Closed struct
+    eyes.setEmotion(MOOD_NEUTRAL, MOOD_WINK);
+    Serial.println("Mood: (Neutral,Wink)");
+    break;
+
+  case 1:
+    eyes.setEmotion(MOOD_ANGRY);
+    Serial.println("Mood: (ANGRY,ANGRY)");
+    // Make the robot look "Confused" (Happy Left, Sad Right)
+    //    eyes.setEmotion(MOOD_HAPPY, MOOD_SAD);
+    //    Serial.println("Mood: (Happy,Sad) = confused");
+    break;
+
+  case 2:
+    eyes.setEmotion(MOOD_NEUTRAL);
+    Serial.println("Mood: (Neutral,Neutral)");
+    break;
+
+  case 3:
+    eyes.setEmotion(MOOD_SAD);
+    Serial.println("Mood: (Sad,Sad)");
+    break;
+  }
 }
 
 int i = 0;
@@ -272,33 +334,42 @@ char c;
 
 void loop()
 {
-  // eyes(i);
-  i++;
-  if (i > 5)
-  {
-    i = 0;
-  }
-  digitalWrite(LED_BUILTIN, HIGH);
-  // digitalWrite(21, HIGH);
+  static unsigned long lastChange = 0;
+  static unsigned char toggle = 0;
 
-  delay(1000);
-  digitalWrite(LED_BUILTIN, LOW);
-  // digitalWrite(21, LOW);
-
-  uint32_t Vbatt = 0;
-  for (int ii = 0; ii < 16; ii++)
+  if (millis() - lastChange > 3000)
   {
-    Vbatt += analogReadMilliVolts(A0); // Read and accumulate ADC voltage
-  }
-  float Vbattf = 2 * Vbatt / 16 / 1000.0; // Adjust for 1:2 divider and convert to volts
+    lastChange = millis();
+
+    moodSwitch(); // Cycle moods
+
+    if (toggle == 0)
+    {
+      digitalWrite(LED_BUILTIN, HIGH);
+      // digitalWrite(21, HIGH);
+      toggle = 1;
+    }
+    else
+    {
+      digitalWrite(LED_BUILTIN, LOW);
+      // digitalWrite(21, LOW);
+      toggle = 0;
+    }
+    uint32_t Vbatt = 0;
+    for (int ii = 0; ii < 16; ii++)
+    {
+      Vbatt += analogReadMilliVolts(A0); // Read and accumulate ADC voltage
+    }
+    float Vbattf = 2 * Vbatt / 16 / 1000.0; // Adjust for 1:2 divider and convert to volts
 
 #define BATT_MIN 3.3
 #define BATT_MAX 4.2
-  int barWidth = ((Vbattf - BATT_MIN) / (BATT_MAX - BATT_MIN)) * (SCREEN_WIDTH - 10); // Calculate the width of the battery bar based on voltage
+    int barWidth = ((Vbattf - BATT_MIN) / (BATT_MAX - BATT_MIN)) * (SCREEN_WIDTH - 10); // Calculate the width of the battery bar based on voltage
 
-  // Serial.printf("Battery Voltage: %.3f V   %d\n", Vbattf, barWidth);              // Output voltage to 3 decimal places
-
-  delay(500);
+    // Serial.printf("Battery Voltage: %.3f V   %d\n", Vbattf, barWidth);              // Output voltage to 3 decimal places
+  }
+  // This calculates physics AND pushes the sprite to the physical screen
+  eyes.renderEmotions(canvas);
 
   while (Serial.available() > 0)
   {
