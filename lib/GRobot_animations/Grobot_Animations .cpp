@@ -76,7 +76,7 @@ void GrobotEyes::updateDeltaTime()
 // to draw the actual eyes left and right
 void GrobotEyes::drawEye(GFXcanvas1 &canvas, int eX, int eY, int pR, int eyeRadius, int lidH, int botH, int tilt, bool isLeft)
 {
- 
+
   canvas.fillCircle(eX, eY, eyeRadius, _eyeColor);
   canvas.fillCircle(eX, eY, pR, _bgColor);
   canvas.fillRect(eX - eyeRadius, eY - eyeRadius, (eyeRadius * 2) + 10, lidH, _bgColor);
@@ -117,14 +117,16 @@ void GrobotEyes::renderEmotions(GFXcanvas1 &canvas)
   updateDeltaTime();
   // fill bg color eyery refresh so that there ain't no trail left behind
   canvas.fillScreen(0); // Clear canvas (not display)   original code:  canvas.fillSprite(_bgColor);
- // canvas.drawRect(0, 0, canvas.width(), canvas.height(), _eyeColor); // Draw border around the canvas
-  canvas.drawRoundRect(0, 0, canvas.width(), canvas.height(), 10, _eyeColor); // Draw rounded corners around the canvas
-  blink();
 
+  if (RECTANGLE_BORDER)
+  {
+    canvas.drawRoundRect(0, 0, canvas.width(), canvas.height(), 10, _eyeColor); // Draw rounded corners around the canvas
+  }
+
+  blink();
   // get center of the canvas
   int centerX = canvas.width() / 2;
   int centerY = canvas.height() / 2;
-
   // scaling to work with any display
   float scale = (float)canvas.height() / BASE_DESIGN_HEIGHT;
   // bouncing physics for entire canvas
@@ -158,8 +160,8 @@ void GrobotEyes::renderEmotions(GFXcanvas1 &canvas)
   int finalY = screenYAnchor + (int)canvasY;
 
   // 3. Push it
-  extern Adafruit_ST7789 tft;  // reference the external tft object
-  tft.drawBitmap(0, 0, canvas.getBuffer(), canvas.width(), canvas.height(), _eyeColor, _bgColor);
+  extern Adafruit_ST7789 tft; // reference the external tft object
+  tft.drawBitmap(CANVAS_POSITION_X, CANVAS_POSITION_Y, canvas.getBuffer(), canvas.width(), canvas.height(), _eyeColor, _bgColor);
 }
 
 // To set custom emotions for Asymmetrical eyes
@@ -206,8 +208,8 @@ void GrobotEyes::blink()
     targetR.topH = baseR.topH;
     lastBlinkTime = now;
     // make blinking
-    blinkDelay =  random(DEFAULT_BLINK_DELAY-DEFAULT_BLINK_DELAY_RANDOM, DEFAULT_BLINK_DELAY+DEFAULT_BLINK_DELAY_RANDOM);// random(200, 400);
-    blinkTime =  random(DEFAULT_BLINK_TIME-DEFAULT_BLINK_TIME_RANDOM, DEFAULT_BLINK_TIME+DEFAULT_BLINK_TIME_RANDOM);// random(4000, 15000);
+    blinkDelay = random(DEFAULT_BLINK_DELAY - DEFAULT_BLINK_DELAY_RANDOM, DEFAULT_BLINK_DELAY + DEFAULT_BLINK_DELAY_RANDOM); // random(200, 400);
+    blinkTime = random(DEFAULT_BLINK_TIME - DEFAULT_BLINK_TIME_RANDOM, DEFAULT_BLINK_TIME + DEFAULT_BLINK_TIME_RANDOM);      // random(4000, 15000);
   }
 }
 

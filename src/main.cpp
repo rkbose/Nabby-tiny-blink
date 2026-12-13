@@ -23,7 +23,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "6Dec2026"
+#define VERSION "13Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -122,118 +122,6 @@ void handleUdp()
   }
 }
 
-#define EYE_WIDTH 3
-#define EYE_HEIGHT 6
-
-#define LEFT_EYE_X 32
-#define LEFT_EYE_Y 68
-#define RIGHT_EYE_X (LEFT_EYE_X + 16)
-#define RIGHT_EYE_Y 68
-
-#define NOSE_X (LEFT_EYE_X + 8)
-#define NOSE_Y 80
-/*
-void eyes(int mood)
-{
-  char *TextString;
-
-  u8g2.setDrawColor(1);1000
-  u8g2.drawBox(LEFT_EYE_X - 4, LEFT_EYE_Y - 6, 30, 15); // draw a filled box to clear the eyes
-  u8g2.setDrawColor(0);                                 // set draw color to black for the eyes
-
-  switch (mood)
-  {
-  case 0: // normal
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    TextString = "NORMAL";
-    break;
-
-  case 1: // BLINK
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, 2);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-
-    TextString = "BLINK";
-    break;
-
-  case 2: // sleepy
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, 2);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, 2);
-
-    TextString = "SLEEPY";
-    break;
-
-  case 3: // down
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, EYE_HEIGHT, U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, EYE_HEIGHT, U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-    TextString = "DOWN";
-    break;
-
-  case 4: // angry
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.setDrawColor(1);
-    u8g2.drawTriangle(
-        LEFT_EYE_X - EYE_WIDTH - 1, LEFT_EYE_Y - EYE_HEIGHT,
-        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y - EYE_HEIGHT,
-        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y + 2);
-    u8g2.drawTriangle(
-        RIGHT_EYE_X - EYE_WIDTH - 1, RIGHT_EYE_Y - EYE_HEIGHT,
-        RIGHT_EYE_X + EYE_WIDTH + 1, RIGHT_EYE_Y - EYE_HEIGHT,
-        RIGHT_EYE_X - EYE_WIDTH - 1, RIGHT_EYE_Y + 2);
-    TextString = "ANGRY";
-    break;
-
-  case 5: // sad
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.setDrawColor(1);
-    u8g2.drawTriangle(
-        LEFT_EYE_X - EYE_WIDTH - 1, LEFT_EYE_Y + 2,
-        LEFT_EYE_X - EYE_WIDTH - 1, LEFT_EYE_Y - EYE_HEIGHT,
-        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y - EYE_HEIGHT);#define TFT_GREY 0x5AEB // New colour
-    u8g2.drawTriangle(
-        RIGHT_EYE_X + EYE_WIDTH + 1, RIGHT_EYE_Y + 2,
-        RIGHT_EYE_X + EYE_WIDTH + 1, RIGHT_EYE_Y - EYE_HEIGHT,
-        RIGHT_EYE_X - EYE_WIDTH - 1, RIGHT_EYE_Y - EYE_HEIGHT);
-    TextString = "SAD";
-    break;
-
-  case 6: // develish
-    u8g2.drawFilledEllipse(LEFT_EYE_X, LEFT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.drawFilledEllipse(RIGHT_EYE_X, RIGHT_EYE_Y, EYE_WIDTH, EYE_HEIGHT);
-    u8g2.setDrawColor(1);
-    u8g2.drawTriangle(
-        LEFT_EYE_X - EYE_WIDTH - 1, LEFT_EYE_Y - EYE_HEIGHT - 1,
-        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y - EYE_HEIGHT - 1,
-        LEFT_EYE_X + EYE_WIDTH + 1, LEFT_EYE_Y + EYE_HEIGHT + 1);
-    u8g2.drawTriangle(
-        RIGHT_EYE_X - EYE_WIDTH - 1, RIGHT_EYE_Y - EYE_HEIGHT - 1,
-        RIGHT_EYE_X + EYE_WIDTH + 1, RIGHT_EYE_Y - EYE_HEIGHT - 1,
-        RIGHT_EYE_X - EYE_WIDTH - 1, RIGHT_EYE_Y + EYE_HEIGHT + 1);
-    TextString = "DEVELISH";
-    break;
-#include <Grobot_Animations.h>
-  default:
-    break;
-  }
-  // nose
-  u8g2.setDrawColor(0);
-  u8g2.drawFilledEllipse(NOSE_X, NOSE_Y, 2, 4);
-
-// text
-#define txt_X 21
-#define txt_Y 12
-  u8g2.setDrawColor(0);                 // set draw color to black for the eyes and text
-  u8g2.drawBox(0, 0, SCREEN_WIDTH, txt_Y + 5); // clear the entire text area at the top of the display
-  u8g2.setDrawColor(1);
-  // u8g2.setFont(u8g2_font_7x13_tf);
-  u8g2.setFont(u8g2_font_6x10_tf);
-  u8g2.drawStr(txt_X, txt_Y, TextString);
-
-  u8g2.sendBuffer();
-}
-*/
 
 void setup()
 {
@@ -253,7 +141,7 @@ void setup()
   dcp_udp.addParser("inf", getInfo);
 
   // gpio_set_drive_capability(GPIO_NUM_22, GPIO_DRIVE_CAP_2); // Set GPIO22 drive capability to default (medium)
-  //  gpio_set_drive_capability(GPIO_NUM_23, GPIO_DRIVE_CAP_2); // Set GPIO23 drive capability to default (medium)
+  //  gpio_set_drive_cOTA_0 and OTA_1, apability(GPIO_NUM_23, GPIO_DRIVE_CAP_2); // Set GPIO23 drive capability to default (medium)
 
   pinMode(LED_BUILTIN, OUTPUT); // GPIO2 is connected to the on-board LED on the XIAO ESP32C6 board
   // pinMode(21, OUTPUT);          // GPIO21 is connected to the external LED connected to the XIAO ESP32C6 board
@@ -265,11 +153,38 @@ void setup()
   tft.setRotation(1);
 
   tft.setTextSize(2);
-  tft.setCursor(50, 200);
+  tft.setCursor(30, 70);
   tft.setTextColor(WHITE, BLACK);
-  tft.println("Nabby-tiny");
+  //tft.println("Nabby-tiny");
+  tft.setTextSize(2);
+  
+  tft.setCursor(0, 0);
+  tft.println("10C");
+  tft.setCursor(0, 25);
+  tft.println("0.0mm");
 
+tft.setCursor(80, 0);
+  tft.println("8C");
+  tft.setCursor(80, 25);
+  tft.println("1.0mm");
 
+  tft.setCursor(170, 0);
+  tft.println("7C");
+  tft.setCursor(170, 25);
+  tft.println("2.0mm");
+
+//  tft.drawRect(5, 30, 70, 70, WHITE);
+ // tft.drawRect(85, 30, 70, 70, GREEN);
+  //tft.drawRect(165, 30, 70, 70, YELLOW);
+
+tft.drawRGBBitmap(5, 50, epd_bitmap_Clear_Day70x70, 70, 70); 
+tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_Day70x70, 70, 70); 
+tft.drawRGBBitmap(165, 50, epd_bitmap_Extreme_Rain70x70, 70, 70); 
+//tft.drawRGBBitmap(150, 60, epd_bitmap_Extreme_Rain50x50, 50, 50); 
+
+ // tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
+  
+ //tft.drawBitmap(2, 100, Clear_Day_bits128x128, 128, 128, WHITE);
   //  tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
   // sets initial emotion to be neutral
  // eyes.setEmotion(MOOD_NEUTRAL);
@@ -301,19 +216,19 @@ void moodSwitch(void)
   case 0:
     // 1. Standard Symmetric Mood
     eyes.setEmotion(MOOD_NEUTRAL);
-    Serial.println("Mood: (Neutral,Neutral)");
+    //Serial.println("Mood: (Neutral,Neutral)");
     break;
 
-  case 5:
+  case 4:
     // 2. Asymmetric Mood: The "Wink"
     // Left eye stays Neutral, Right eye uses our new Closed struct
     eyes.setEmotion(MOOD_NEUTRAL, MOOD_WINK);
-    Serial.println("Mood: (Neutral,Wink)");
+    // Serial.println("Mood: (Neutral,Wink)");
     break;
 
   case 1:
     eyes.setEmotion(MOOD_ANGRY);
-    Serial.println("Mood: (ANGRY,ANGRY)");
+    // Serial.println("Mood: (ANGRY,ANGRY)");
     // Make the robot look "Confused" (Happy Left, Sad Right)
     //    eyes.setEmotion(MOOD_HAPPY, MOOD_SAD);
     //    Serial.println("Mood: (Happy,Sad) = confused");
@@ -321,12 +236,12 @@ void moodSwitch(void)
 
   case 2:
     eyes.setEmotion(MOOD_NEUTRAL);
-    Serial.println("Mood: (Neutral,Neutral)");
+    // Serial.println("Mood: (Neutral,Neutral)");
     break;
 
   case 3:
     eyes.setEmotion(MOOD_SAD);
-    Serial.println("Mood: (Sad,Sad)");
+    // Serial.println("Mood: (Sad,Sad)");
     break;
   }
 }

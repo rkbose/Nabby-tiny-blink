@@ -4,3 +4,4 @@
 // You should have received a copy of the GNU General Public License along with Nabby-tiny. If not, see <https://www.gnu.org/licenses/>.
 
 void get_weather_data(); // get the weather data from the open-meteo API
+

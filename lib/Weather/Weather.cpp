@@ -52,7 +52,58 @@ const char degree_symbol[] = "\u00B0F";
   85, 86	Snow showers slight and heavy
   95 *	Thunderstorm: Slight or moderate
   96, 99 *	Thunderstorm with slight and heavy hail
+
+0            -> clear
+1..2         -> partly-cloudy
+3            -> cloudy
+45..48       -> fog
+51..67       -> rain
+71..86       -> snow
+80..82       -> showers
+95..99       -> thunderstorm
+
+Clear
+Partly cloudy
+Cloudy
+Fog
+Drizzle
+Rain
+Snow
+Showers
+Snow showers
+Thunderstorm
+Thunderstorm hail
+
+0 	Clear sky 	                        Clear        	☀️
+1 	Mainly clear 	                    Partly Cloudy 	🌤️
+2 	Partly cloudy 	                    Partly Cloudy 	⛅
+3 	Overcast 	                        Cloudy       	☁️
+45 	Fog 	                            Fog 	        🌫️
+48 	Depositing rime fog                 Fog             🌫️
+51 	Drizzle: Light intensity 	        Drizzle         🌦️
+53 	Drizzle: Moderate intensity	        Drizzle         🌦️
+55 	Drizzle: Dense intensity 	        Drizzle         🌧️
+56 	Freezing drizzle: Light 	        Freezing Rain 	🌧️❄️
+57 	Freezing drizzle: Dense 	        Freezing Rain 	🌧️❄️
+61 	Rain: Slight intensity 	            Rain            🌧️
+63 	Rain: Moderate intensity 	        Rain            🌧️
+65 	Rain: Heavy intensity 	            Rain            🌧️
+66 	Freezing rain: Light 	            Freezing Rain 	🌧️❄️
+67 	Freezing rain: Heavy 	            Freezing Rain 	🌧️❄️
+71 	Snow fall: Slight intensity         Snow            🌨️
+73 	Snow fall: Moderate intensity       Snow            🌨️
+75 	Snow fall: Heavy intensity 	        Snow            🌨️
+77 	Snow grains 	                    Snow            🌨️
+80 	Rain showers: Slight 	            Showers         🌦️
+81 	Rain showers: Moderate 	            Showers         🌧️
+82 	Rain showers: Violent 	            Showers         🌧️
+85 	Snow showers: Slight 	            Snow Showers 	🌨️
+86 	Snow showers: Heavy 	            Snow Showers 	🌨️
+95 	Thunderstorm: Slight or moderate    Thunderstorm 	⛈️
+96 	Thunderstorm with slight hail       Thunderstorm 	⛈️
+99 	Thunderstorm with heavy hail        Thunderstorm
 */
+
 
 void get_weather_data()
 {
@@ -99,11 +150,11 @@ void get_weather_data()
                     Serial.printf("Temperature: %s %s\n", temperature.c_str(), degree_symbol);
                     // humidity = String(doc["current"]["relative_humidity_2m"]);
                     // is_day = String(doc["current"]["is_day"]).toInt();
-                    // weather_code = String(doc["current"]["weather_code"]).toInt();
+                     weather_code = String(doc["current"]["weather_code"]).toInt();
 
                     // Serial.printf("Humidity: %s%%\n", humidity.c_str());
                     // Serial.printf("Is Day: %s\n", is_day ? "Yes" : "No");
-                    // Serial.printf("Weather Code: %d\n", weather_code);
+                     Serial.printf("Weather Code: %d\n", weather_code);
                     //  Serial.printf("Timezone: %s\n", String(timezone).c_str());
 
 
