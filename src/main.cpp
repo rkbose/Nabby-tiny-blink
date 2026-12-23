@@ -23,7 +23,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "13Dec2026"
+#define VERSION "22Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -163,7 +163,7 @@ void setup()
   tft.setCursor(0, 25);
   tft.println("0.0mm");
 
-tft.setCursor(80, 0);
+  tft.setCursor(80, 0);
   tft.println("8C");
   tft.setCursor(80, 25);
   tft.println("1.0mm");
@@ -177,9 +177,25 @@ tft.setCursor(80, 0);
  // tft.drawRect(85, 30, 70, 70, GREEN);
   //tft.drawRect(165, 30, 70, 70, YELLOW);
 
-tft.drawRGBBitmap(5, 50, epd_bitmap_Clear_Day70x70, 70, 70); 
-tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_Day70x70, 70, 70); 
-tft.drawRGBBitmap(165, 50, epd_bitmap_Extreme_Rain70x70, 70, 70); 
+tft.drawRGBBitmap(5, 50, epd_bitmap_umbrella88x88, 70, 70);
+// tft.drawBitmap(5,50, epd_bitmap_umbrella88x88, 88, 88, WHITE); 
+
+
+tft.drawRGBBitmap(85, 50, epd_bitmap_overcast_drizzle70x70, 70, 70); 
+
+//tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_Day70x70, 70, 70); 
+// tft.drawRGBBitmap(165, 50, epd_bitmap_Extreme_Rain70x70, 70, 70); 
+
+//tft.drawRGBBitmap(165, 50, epd_bitmap_partly_cloudy_day70x70, 70, 70);
+//tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_fog70x70, 70, 70);
+
+tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_rain70x70, 70, 70);
+
+
+
+//tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_snow70x70 , 70, 70);
+//tft.drawRGBBitmap(165, 50, epd_bitmap_overcast70x70 , 70, 70);
+
 //tft.drawRGBBitmap(150, 60, epd_bitmap_Extreme_Rain50x50, 50, 50); 
 
  // tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
