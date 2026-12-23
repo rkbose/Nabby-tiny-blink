@@ -17,14 +17,20 @@ String location = "Santpoort-noord, NL"; // Example: Santpoort-noord, NL
 String timezone = "Europe/Amsterdam";
 
 // Store date and time
-String current_date_time;
-String current_date;
-String last_weather_update;
+//String current_date_time;
+//String current_date;
+//String last_weather_update;
 String temperature;
 String humidity;
-int is_day;
-int weather_code = 0;
+String is_day;
+String weather_code;
 String weather_description;
+
+float temperature_array[4];
+float humidity_array[4];
+int weather_code_array[4];
+int is_day_array[4];
+
 
 // SET VARIABLE TO 0 FOR TEMPERATURE IN FAHRENHEIT DEGREES
 #define TEMP_CELSIUS 1
@@ -51,6 +57,11 @@ const char degree_symbol[] = "\u00B0F";
   80, 81, 82	Rain showers: Slight, moderate, and violent
   85, 86	Snow showers slight and heavy
   95 *	Thunderstorm: Slight or moderate
+
+
+void get_weather_data()
+{float temperature_array[4];
+    if (WiFi.status() == WL_CONNECTED)
   96, 99 *	Thunderstorm with slight and heavy hail
 
 0            -> clear
@@ -66,6 +77,11 @@ Clear
 Partly cloudy
 Cloudy
 Fog
+
+
+void get_weather_data()
+{float temperature_array[4];
+    if (WiFi.status() == WL_CONNECTED)
 Drizzle
 Rain
 Snow
@@ -102,26 +118,75 @@ Thunderstorm hail
 95 	Thunderstorm: Slight or moderate    Thunderstorm 	⛈️
 96 	Thunderstorm with slight hail       Thunderstorm 	⛈️
 99 	Thunderstorm with heavy hail        Thunderstorm
-*/
 
 
 void get_weather_data()
+{float temperature_array[4];
+    if (WiFi.status() == WL_CONNECTED)
+*/
+
+void convertStr2FloatArray(const char *str, float *arr, size_t arrSize)
 {
+    //float value[4];
+    int count = 0;
+    char dest[100];
+
+//    strcpy(dest, str);
+    snprintf(dest, sizeof(dest), "%s", str);
+    char *token = strtok(dest, "[],");
+
+    while (token != NULL && count < arrSize)
+    {
+        arr[count++] = strtof(token, NULL);
+        token = strtok(NULL, "[],");
+    }
+    printf("Converted Float Array:\n");
+      for (int i = 0; i < 4; i++) {
+        printf("%.1f\n", arr[i]);
+    }
+}
+
+void convertStr2IntArray(const char *str, int *arr, size_t arrSize)
+{
+    int count = 0;
+    char dest[100];
+
+//    strcpy(dest, str);
+    snprintf(dest, sizeof(dest), "%s", str);
+    char *token = strtok(dest, "[],");
+
+    while (token != NULL && count < arrSize)
+    {
+        arr[count++] = strtol(token, NULL, 10);
+        token = strtok(NULL, "[],");
+    }
+}
+
+
+
+void get_weather_data()
+{float temperature_array[4];
     if (WiFi.status() == WL_CONNECTED)
     {
         HTTPClient http;
         // Construct the API endpoint
+        /*
+          String url = String("http://api.open-meteo.com/v1/forecast?latitude=" + latitude +
+                              "&longitude=" + longitude +
+                              "&current=temperature_2m,is_day,rain" +
+                              "&hourly=temperature_2m,is_day,weather_code" +
+                              "&minutely_15=rain,temperature_2m" +
+                              temperature_unit +
+                              "&timezone=" + timezone +
+                              "&forecast_days=1");
+  */
+        // https://api.open-meteo.com/v1/forecast?latitude=52.437&longitude=4.639&hourly=temperature_2m,weather_code&current=temperature_2m,is_day,rain&timezone=Europe%2FBerlin&forecast_days=1
+        // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&forecast_days=1&hourly=&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day
+float temperature_array[4];
+        // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day&forecast_minutely_15=4
         String url = String("http://api.open-meteo.com/v1/forecast?latitude=" + latitude +
                             "&longitude=" + longitude +
-                            "&current=temperature_2m,is_day,rain" +
-                            "&hourly=temperature_2m,is_day,weather_code" + 
-                           "&minutely_15=rain,temperature_2m" +
-                            temperature_unit +
-                            "&timezone=" + timezone +
-                            "&forecast_days=1");
-
-        // https://api.open-meteo.com/v1/forecast?latitude=52.437&longitude=4.639&hourly=temperature_2m,weather_code&current=temperature_2m,is_day,rain&timezone=Europe%2FBerlin&forecast_days=1
-
+                            "&minutely_15=rain,temperature_2m" + ",relative_humidity_2m,rain,weather_code,is_day&forecast_minutely_15=4");
         http.begin(url);
         int httpCode = http.GET(); // Make the GET request
 
@@ -131,33 +196,45 @@ void get_weather_data()
             if (httpCode == HTTP_CODE_OK)
             {
                 String payload = http.getString();
+                Serial.printf("Weather Code: %d\n", weather_code);
                 Serial.println("Request information :");
                 // Serial.println(payload);
+
                 // Parse the JSON to extract the time
                 JsonDocument doc;
                 DeserializationError error = deserializeJson(doc, payload);
                 if (!error)
                 {
-                    current_date_time = String(doc["current"]["time"]);
-                    Serial.printf("Current_Datetime: %s\n", current_date_time.c_str());
-                    // Split the datetime into date and time
-                    int splitIndex = current_date_time.indexOf('T');
-                    current_date = current_date_time.substring(0, splitIndex);
-                    last_weather_update = current_date_time.substring(splitIndex + 1, splitIndex + 9); // Extract time portion
-                    Serial.printf("Last Weather Update: %s %s\n", current_date.c_str(), last_weather_update.c_str());
+                    // current_date_time = String(doc["current"]["time"]);
+                    // Serial.printf("Current_Datetime: %s\n", current_date_time.c_str());
+                    //  Split the datetime into date and time
+                    // int splitIndex = current_date_time.indexOf('T');
+                    // current_date = current_date_time.substring(0, splitIndex);
+                    // last_weather_update = current_date_time.substring(splitIndex + 1, splitIndex + 9); // Extract time portion
+                    // Serial.printf("Last Weather Update: %s %s\n", current_date.c_str(), last_weather_update.c_str());
 
-                    temperature = String(doc["hourly"]["temperature_2m"]);
+                    temperature = String(doc["minutely_15"]["temperature_2m"]);
                     Serial.printf("Temperature: %s %s\n", temperature.c_str(), degree_symbol);
-                    // humidity = String(doc["current"]["relative_humidity_2m"]);
-                    // is_day = String(doc["current"]["is_day"]).toInt();
-                     weather_code = String(doc["current"]["weather_code"]).toInt();
+                    convertStr2FloatArray(temperature.c_str(), temperature_array, 4);
 
-                    // Serial.printf("Humidity: %s%%\n", humidity.c_str());
-                    // Serial.printf("Is Day: %s\n", is_day ? "Yes" : "No");
-                     Serial.printf("Weather Code: %d\n", weather_code);
-                    //  Serial.printf("Timezone: %s\n", String(timezone).c_str());
+  printf("Converted Float Array after conversion:\n");
+      for (int i = 0; i < 4; i++) {
+        printf("%.1f\n", temperature_array[i]);
+    }
 
 
+
+                    humidity = String(doc["minutely_15"]["relative_humidity_2m"]);
+                    Serial.printf("Humidity: %s %%\n", humidity.c_str());
+                    convertStr2FloatArray(humidity.c_str(), humidity_array, 4);
+
+                    weather_code = String(doc["minutely_15"]["weather_code"]);
+                    Serial.printf("Weather Code: %s\n", weather_code.c_str());
+                    convertStr2IntArray(weather_code.c_str(), weather_code_array, 4);
+
+                    is_day = String(doc["minutely_15"]["is_day"]);
+                    Serial.printf("Is Day: %s%%\n", is_day.c_str());
+                    convertStr2IntArray(is_day.c_str(), is_day_array, 4);
                 }
                 else
                 {
@@ -181,3 +258,5 @@ void get_weather_data()
         Serial.println("Not connected to Wi-Fi");
     }
 }
+
+

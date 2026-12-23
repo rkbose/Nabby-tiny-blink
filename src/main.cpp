@@ -59,7 +59,7 @@ GFXcanvas1 canvas(240, 120); // Create a canvas for drawing graphics
 // Initialize GrobotEyes(eyeColor, backgroundColor)
 // 0x97E0 is some kind of Green(looked good to me), 0x0000 is Black
 GrobotEyes eyes(WHITE, BLACK);
-//GrobotEyes eyes(0x97E0, 0x0000);
+// GrobotEyes eyes(0x97E0, 0x0000);
 
 uint32_t lastMoodSwitch = 0;
 uint32_t moodSwitchInterval = 5000;
@@ -122,7 +122,6 @@ void handleUdp()
   }
 }
 
-
 void setup()
 {
   version = VERSION;
@@ -148,6 +147,8 @@ void setup()
 
   pinMode(A0, INPUT); // Configure A0 as ADC input for Battery measurement
 
+  get_weather_data(); // get the weather data from the open-meteo API
+
   tft.init(SCREEN_WIDTH, SCREEN_HEIGHT);
   tft.fillScreen(BLACK);
   tft.setRotation(1);
@@ -155,55 +156,59 @@ void setup()
   tft.setTextSize(2);
   tft.setCursor(30, 70);
   tft.setTextColor(WHITE, BLACK);
-  //tft.println("Nabby-tiny");
+  // tft.println("Nabby-tiny");
   tft.setTextSize(2);
-  
+
+  printf("Temperature Array:\n");
+  for (int i = 0; i < 4; i++) {
+        printf("%.1f\n", temperature_array[i]);
+    }
+  printf("\n");
+
   tft.setCursor(0, 0);
-  tft.println("10C");
+  tft.printf("%.1f", temperature_array[0]);
   tft.setCursor(0, 25);
-  tft.println("0.0mm");
+  tft.printf("%d", weather_code_array[0]);
 
   tft.setCursor(80, 0);
-  tft.println("8C");
+  tft.printf("%.1f", temperature_array[1]);
   tft.setCursor(80, 25);
-  tft.println("1.0mm");
+  tft.printf("%d", weather_code_array[1]);
 
   tft.setCursor(170, 0);
-  tft.println("7C");
+  tft.printf("%.1f", temperature_array[2]);
   tft.setCursor(170, 25);
-  tft.println("2.0mm");
+  tft.printf("%d", weather_code_array[2]);
 
-//  tft.drawRect(5, 30, 70, 70, WHITE);
- // tft.drawRect(85, 30, 70, 70, GREEN);
-  //tft.drawRect(165, 30, 70, 70, YELLOW);
+  //  tft.drawRect(5, 30, 70, 70, WHITE);
+  // tft.drawRect(85, 30, 70, 70, GREEN);
+  // tft.drawRect(165, 30, 70, 70, YELLOW);
 
-tft.drawRGBBitmap(5, 50, epd_bitmap_Umbrella88x88, 70, 70);
-// tft.drawBitmap(5,50, epd_bitmap_umbrella88x88, 88, 88, WHITE); 
+  tft.drawRGBBitmap(5, 50, epd_bitmap_Umbrella88x88, 70, 70);
+  // tft.drawBitmap(5,50, epd_bitmap_umbrella88x88, 88, 88, WHITE);
 
+  tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_night70x70, 70, 70);
 
-tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_night70x70, 70, 70); 
+  // tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_Day70x70, 70, 70);
+  //  tft.drawRGBBitmap(165, 50, epd_bitmap_Extreme_Rain70x70, 70, 70);
 
-//tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_Day70x70, 70, 70); 
-// tft.drawRGBBitmap(165, 50, epd_bitmap_Extreme_Rain70x70, 70, 70); 
+  // tft.drawRGBBitmap(165, 50, epd_bitmap_partly_cloudy_day70x70, 70, 70);
+  // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_fog70x70, 70, 70);
 
-//tft.drawRGBBitmap(165, 50, epd_bitmap_partly_cloudy_day70x70, 70, 70);
-//tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_fog70x70, 70, 70);
+  tft.drawRGBBitmap(165, 50, epd_bitmap_Thunderstorms70x70, 70, 70);
 
-tft.drawRGBBitmap(165, 50, epd_bitmap_Thunderstorms70x70, 70, 70);
+  // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_snow70x70 , 70, 70);
+  // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast70x70 , 70, 70);
 
-//tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_snow70x70 , 70, 70);
-//tft.drawRGBBitmap(165, 50, epd_bitmap_overcast70x70 , 70, 70);
+  // tft.drawRGBBitmap(150, 60, epd_bitmap_Extreme_Rain50x50, 50, 50);
 
-//tft.drawRGBBitmap(150, 60, epd_bitmap_Extreme_Rain50x50, 50, 50); 
+  // tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
 
- // tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
-  
- //tft.drawBitmap(2, 100, Clear_Day_bits128x128, 128, 128, WHITE);
-  //  tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
-  // sets initial emotion to be neutral
- // eyes.setEmotion(MOOD_NEUTRAL);
+  // tft.drawBitmap(2, 100, Clear_Day_bits128x128, 128, 128, WHITE);
+  //   tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
+  //  sets initial emotion to be neutral
+  // eyes.setEmotion(MOOD_NEUTRAL);
 
-  get_weather_data(); // get the weather data from the open-meteo API
   Serial.println("end of setup()");
 }
 
@@ -230,7 +235,7 @@ void moodSwitch(void)
   case 0:
     // 1. Standard Symmetric Mood
     eyes.setEmotion(MOOD_NEUTRAL);
-    //Serial.println("Mood: (Neutral,Neutral)");
+    // Serial.println("Mood: (Neutral,Neutral)");
     break;
 
   case 4:

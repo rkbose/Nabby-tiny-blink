@@ -3,5 +3,14 @@
 // Nabby-tiny is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 // You should have received a copy of the GNU General Public License along with Nabby-tiny. If not, see <https://www.gnu.org/licenses/>.
 
+#ifndef WEATHER_h
+#define WEATHER_h
+
 void get_weather_data(); // get the weather data from the open-meteo API
 
+extern float temperature_array[4];
+extern float humidity_array[4];
+extern int weather_code_array[4];
+extern int is_day_array[4];
+
+#endif
