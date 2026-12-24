@@ -17,31 +17,25 @@ String location = "Santpoort-noord, NL"; // Example: Santpoort-noord, NL
 String timezone = "Europe/Amsterdam";
 
 // Store date and time
-//String current_date_time;
-//String current_date;
-//String last_weather_update;
+// String current_date_time;
+// String current_date;
+// String last_weather_update;
 String temperature;
 String humidity;
 String is_day;
 String weather_code;
-String weather_description;
+String rain;
+//String weather_description;
 
 float temperature_array[4];
 float humidity_array[4];
+float rain_array[4];
 int weather_code_array[4];
 int is_day_array[4];
 
 
-// SET VARIABLE TO 0 FOR TEMPERATURE IN FAHRENHEIT DEGREES
-#define TEMP_CELSIUS 1
-
-#if TEMP_CELSIUS
-String temperature_unit = "";
-const char degree_symbol[] = "\u00B0C";
-#else
-String temperature_unit = "&temperature_unit=fahrenheit";
-const char degree_symbol[] = "\u00B0F";
-#endif
+//String temperature_unit = "";
+char degree_symbol[4] = "\u00B0C";
 
 /*
   WMO Weather interpretation codes (WW)- Code	Description
@@ -127,11 +121,11 @@ void get_weather_data()
 
 void convertStr2FloatArray(const char *str, float *arr, size_t arrSize)
 {
-    //float value[4];
+    // float value[4];
     int count = 0;
     char dest[100];
 
-//    strcpy(dest, str);
+    //    strcpy(dest, str);
     snprintf(dest, sizeof(dest), "%s", str);
     char *token = strtok(dest, "[],");
 
@@ -140,10 +134,6 @@ void convertStr2FloatArray(const char *str, float *arr, size_t arrSize)
         arr[count++] = strtof(token, NULL);
         token = strtok(NULL, "[],");
     }
-    printf("Converted Float Array:\n");
-      for (int i = 0; i < 4; i++) {
-        printf("%.1f\n", arr[i]);
-    }
 }
 
 void convertStr2IntArray(const char *str, int *arr, size_t arrSize)
@@ -151,7 +141,7 @@ void convertStr2IntArray(const char *str, int *arr, size_t arrSize)
     int count = 0;
     char dest[100];
 
-//    strcpy(dest, str);
+    //    strcpy(dest, str);
     snprintf(dest, sizeof(dest), "%s", str);
     char *token = strtok(dest, "[],");
 
@@ -162,10 +152,8 @@ void convertStr2IntArray(const char *str, int *arr, size_t arrSize)
     }
 }
 
-
-
 void get_weather_data()
-{float temperature_array[4];
+{
     if (WiFi.status() == WL_CONNECTED)
     {
         HTTPClient http;
@@ -182,7 +170,6 @@ void get_weather_data()
   */
         // https://api.open-meteo.com/v1/forecast?latitude=52.437&longitude=4.639&hourly=temperature_2m,weather_code&current=temperature_2m,is_day,rain&timezone=Europe%2FBerlin&forecast_days=1
         // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&forecast_days=1&hourly=&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day
-float temperature_array[4];
         // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day&forecast_minutely_15=4
         String url = String("http://api.open-meteo.com/v1/forecast?latitude=" + latitude +
                             "&longitude=" + longitude +
@@ -217,16 +204,13 @@ float temperature_array[4];
                     Serial.printf("Temperature: %s %s\n", temperature.c_str(), degree_symbol);
                     convertStr2FloatArray(temperature.c_str(), temperature_array, 4);
 
-  printf("Converted Float Array after conversion:\n");
-      for (int i = 0; i < 4; i++) {
-        printf("%.1f\n", temperature_array[i]);
-    }
-
-
-
                     humidity = String(doc["minutely_15"]["relative_humidity_2m"]);
                     Serial.printf("Humidity: %s %%\n", humidity.c_str());
                     convertStr2FloatArray(humidity.c_str(), humidity_array, 4);
+
+                    rain = String(doc["minutely_15"]["rain"]);
+                    Serial.printf("Rain: %s mm\n", rain.c_str());
+                    convertStr2FloatArray(rain.c_str(), rain_array, 4);
 
                     weather_code = String(doc["minutely_15"]["weather_code"]);
                     Serial.printf("Weather Code: %s\n", weather_code.c_str());
@@ -258,5 +242,3 @@ float temperature_array[4];
         Serial.println("Not connected to Wi-Fi");
     }
 }
-
-

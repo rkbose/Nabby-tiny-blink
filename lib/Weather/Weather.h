@@ -10,7 +10,10 @@ void get_weather_data(); // get the weather data from the open-meteo API
 
 extern float temperature_array[4];
 extern float humidity_array[4];
+extern float rain_array[4];
 extern int weather_code_array[4];
 extern int is_day_array[4];
+
+extern const char degree_symbol[4];
 
 #endif

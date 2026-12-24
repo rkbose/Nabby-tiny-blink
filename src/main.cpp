@@ -23,7 +23,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "23Dec2026"
+#define VERSION "24Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -122,6 +122,78 @@ void handleUdp()
   }
 }
 
+void weathertext(void)
+{
+  tft.setTextSize(2);
+  tft.setTextColor(WHITE, BLACK);
+
+  tft.setCursor(0, 0);
+  tft.printf("%.1fC", temperature_array[0]);
+  tft.setCursor(0, 25);
+  tft.printf("%.1fmm", rain_array[0]);
+
+  tft.setCursor(80, 0);
+  tft.printf("%.1fC", temperature_array[1]);
+  tft.setCursor(80, 25);
+  tft.printf("%.1fmm", rain_array[1]);
+
+  tft.setCursor(170, 0);
+  tft.printf("%.1fC", temperature_array[2]);
+  tft.setCursor(170, 25);
+  tft.printf("%.1fmm", rain_array[2]);
+}
+
+void weathericons(void)
+{
+  // Draw weather icons based on weather codes
+  for (int i = 0; i < 3; i++)
+  {
+    int x = i * 80 + 5;
+    int y = 50;
+
+    switch (weather_code_array[i])
+    {
+    case 0:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Clear_day70x70, 70, 70);
+      break;
+    case 1:
+    case 2:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Partly_cloudy_day70x70, 70, 70);
+      break;
+    case 3:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Overcast70x70, 70, 70);
+      break;
+    case 45:
+    case 48:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Overcast_fog70x70, 70, 70);
+      break;
+    case 51:
+    case 53:
+    case 55:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Overcast_drizzle70x70, 70, 70);
+      break;
+    case 61:
+    case 63:
+    case 65:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Umbrella70x70, 70, 70);
+      break;
+    case 71:
+    case 73:
+    case 75:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Overcast_snow70x70, 70, 70);
+      break;
+    case 80:
+    case 81:
+    case 82:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Umbrella70x70, 70, 70);
+      break;
+    default:
+      tft.drawRGBBitmap(x, y, epd_bitmap_Thunderstorms70x70, 70, 70);
+      break;
+    }
+  }
+}
+
 void setup()
 {
   version = VERSION;
@@ -151,39 +223,17 @@ void setup()
 
   tft.init(SCREEN_WIDTH, SCREEN_HEIGHT);
   tft.fillScreen(BLACK);
-  tft.setRotation(1);
+  tft.setRotation(0);
 
   tft.setTextSize(2);
-  tft.setCursor(30, 70);
+  // tft.setCursor(30, 70);
   tft.setTextColor(WHITE, BLACK);
   // tft.println("Nabby-tiny");
-  tft.setTextSize(2);
 
-  printf("Temperature Array:\n");
-  for (int i = 0; i < 4; i++) {
-        printf("%.1f\n", temperature_array[i]);
-    }
-  printf("\n");
+  weathertext();
+  weathericons();
 
-  tft.setCursor(0, 0);
-  tft.printf("%.1f", temperature_array[0]);
-  tft.setCursor(0, 25);
-  tft.printf("%d", weather_code_array[0]);
-
-  tft.setCursor(80, 0);
-  tft.printf("%.1f", temperature_array[1]);
-  tft.setCursor(80, 25);
-  tft.printf("%d", weather_code_array[1]);
-
-  tft.setCursor(170, 0);
-  tft.printf("%.1f", temperature_array[2]);
-  tft.setCursor(170, 25);
-  tft.printf("%d", weather_code_array[2]);
-
-  //  tft.drawRect(5, 30, 70, 70, WHITE);
-  // tft.drawRect(85, 30, 70, 70, GREEN);
-  // tft.drawRect(165, 30, 70, 70, YELLOW);
-
+  /*
   tft.drawRGBBitmap(5, 50, epd_bitmap_Umbrella88x88, 70, 70);
   // tft.drawBitmap(5,50, epd_bitmap_umbrella88x88, 88, 88, WHITE);
 
@@ -196,7 +246,7 @@ void setup()
   // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_fog70x70, 70, 70);
 
   tft.drawRGBBitmap(165, 50, epd_bitmap_Thunderstorms70x70, 70, 70);
-
+*/
   // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_snow70x70 , 70, 70);
   // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast70x70 , 70, 70);
 
