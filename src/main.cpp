@@ -23,7 +23,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "24Dec2026"
+#define VERSION "26Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -61,9 +61,9 @@ GFXcanvas1 canvas(240, 120); // Create a canvas for drawing graphics
 GrobotEyes eyes(WHITE, BLACK);
 // GrobotEyes eyes(0x97E0, 0x0000);
 
-uint32_t lastMoodSwitch = 0;
-uint32_t moodSwitchInterval = 5000;
-int moodIndex = 0; // using a consistent index name
+//uint32_t lastMoodSwitch = 0;
+//uint32_t moodSwitchInterval = 5000;
+//int moodIndex = 0; // using a consistent index name
 
 // Initialize the command parsers using the start, end, delimiting characters
 // A seperate parser is instantiated for UDP. This is strictly not neccesry, but had advantages like:
@@ -122,73 +122,134 @@ void handleUdp()
   }
 }
 
+#define WEATHER_TEXT_Y1 5
+#define WEATHER_TEXT_Y2 35
+
 void weathertext(void)
 {
   tft.setTextSize(2);
   tft.setTextColor(WHITE, BLACK);
 
-  tft.setCursor(0, 0);
+  tft.setCursor(0, WEATHER_TEXT_Y1);
   tft.printf("%.1fC", temperature_array[0]);
-  tft.setCursor(0, 25);
-  tft.printf("%.1fmm", rain_array[0]);
+  tft.setCursor(0, WEATHER_TEXT_Y2);
+  tft.printf("%.2fmm", rain_array[0]);
 
-  tft.setCursor(80, 0);
+  tft.setCursor(77, WEATHER_TEXT_Y1);
   tft.printf("%.1fC", temperature_array[1]);
-  tft.setCursor(80, 25);
-  tft.printf("%.1fmm", rain_array[1]);
+  tft.setCursor(77, WEATHER_TEXT_Y2);
+  tft.printf("%.2fmm", rain_array[1]);
 
-  tft.setCursor(170, 0);
+  tft.setCursor(164, WEATHER_TEXT_Y1);
   tft.printf("%.1fC", temperature_array[2]);
-  tft.setCursor(170, 25);
-  tft.printf("%.1fmm", rain_array[2]);
+  tft.setCursor(164, WEATHER_TEXT_Y2);
+  tft.printf("%.2fmm", rain_array[2]);
 }
+
 
 void weathericons(void)
 {
   // Draw weather icons based on weather codes
-  for (int i = 0; i < 3; i++)
+  for (int i = 2; i >= 0; i--)
   {
-    int x = i * 80 + 5;
-    int y = 50;
+   // Serial.printf("Weather code for position %d: %d\n", i, weather_code_array[i]);
+
+    int x = i * 80 + 2;
+    int y = 60;
 
     switch (weather_code_array[i])
     {
     case 0:
-      tft.drawRGBBitmap(x, y, epd_bitmap_Clear_day70x70, 70, 70);
+      eyes.setEmotion(MOOD_HAPPY_L, MOOD_HAPPY_R);
+
+     if (is_day_array[i] == 1)
+      {
+        tft.drawRGBBitmap(x, y, epd_bitmap_Clear_day70x70, 70, 70);
+      }
+      else
+      {
+        tft.drawRGBBitmap(x, y, epd_bitmap_Clear_night70x70, 70, 70);
+      }
       break;
     case 1:
     case 2:
-      tft.drawRGBBitmap(x, y, epd_bitmap_Partly_cloudy_day70x70, 70, 70);
+      eyes.setEmotion(MOOD_NEUTRAL_L, MOOD_NEUTRAL_R);
+      if (is_day_array[i] == 1)
+      {
+        tft.drawRGBBitmap(x, y, epd_bitmap_Partly_cloudy_day70x70, 70, 70);
+      }
+      else
+      {
+        tft.drawRGBBitmap(x, y, epd_bitmap_Mostly_clear_night70x70, 70, 70);
+      }
       break;
     case 3:
+      eyes.setEmotion(MOOD_NEUTRAL_L, MOOD_NEUTRAL_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Overcast70x70, 70, 70);
       break;
     case 45:
+    case 46:
+    case 47:
     case 48:
+      eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Overcast_fog70x70, 70, 70);
       break;
     case 51:
+    case 52:
     case 53:
+    case 54:
     case 55:
+    case 56:
+    case 57:
+      eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Overcast_drizzle70x70, 70, 70);
       break;
     case 61:
+    case 62:
     case 63:
+    case 64:
     case 65:
+    case 66:
+    case 67:
+      eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Umbrella70x70, 70, 70);
       break;
     case 71:
+    case 72:
     case 73:
+    case 74:
     case 75:
+    case 76:
+    case 77:
+      eyes.setEmotion(MOOD_NEUTRAL_L, MOOD_NEUTRAL_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Overcast_snow70x70, 70, 70);
       break;
     case 80:
     case 81:
     case 82:
+    case 85:
+    case 86:
+      eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Umbrella70x70, 70, 70);
       break;
-    default:
+    case 95:
+      eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
       tft.drawRGBBitmap(x, y, epd_bitmap_Thunderstorms70x70, 70, 70);
+      break;
+    case 96:
+    case 97:
+    case 98:
+    case 99:
+      eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
+      tft.drawRGBBitmap(x, y, epd_bitmap_Thunderstorms_rain70x70, 70, 70);
+      break;
+
+    default:
+      tft.fillRect(x, y, 70, 70, BLACK);
+      eyes.setEmotion(MOOD_CONFUSED_L, MOOD_CONFUSED_R);
+      tft.fillTriangle(x + 35, y+25,   x+25, y+45,   x+45, y+45, RED);
+      tft.drawLine(x+10, y+10, x+60, y+60, RED);
+      tft.drawLine(x+10, y+60, x+60, y+10, RED);
       break;
     }
   }
@@ -207,6 +268,8 @@ void setup()
   dcp_ser.addParser("inf", getInfo);
   dcp_ser.addParser("hlp", printHelp);
   dcp_ser.addParser("mvp", multipleVariableParser);
+  dcp_ser.addParser("mod", setMoodParser);
+  dcp_ser.addParser("gwh", getWeatherData);
   printParserCommands();
 
   dcp_udp.addParser("inf", getInfo);
@@ -219,103 +282,20 @@ void setup()
 
   pinMode(A0, INPUT); // Configure A0 as ADC input for Battery measurement
 
-  get_weather_data(); // get the weather data from the open-meteo API
-
   tft.init(SCREEN_WIDTH, SCREEN_HEIGHT);
   tft.fillScreen(BLACK);
   tft.setRotation(0);
-
   tft.setTextSize(2);
-  // tft.setCursor(30, 70);
   tft.setTextColor(WHITE, BLACK);
-  // tft.println("Nabby-tiny");
 
+  get_weather_data(); // get the weather data from the open-meteo API
   weathertext();
   weathericons();
-
-  /*
-  tft.drawRGBBitmap(5, 50, epd_bitmap_Umbrella88x88, 70, 70);
-  // tft.drawBitmap(5,50, epd_bitmap_umbrella88x88, 88, 88, WHITE);
-
-  tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_night70x70, 70, 70);
-
-  // tft.drawRGBBitmap(85, 50, epd_bitmap_Clear_Day70x70, 70, 70);
-  //  tft.drawRGBBitmap(165, 50, epd_bitmap_Extreme_Rain70x70, 70, 70);
-
-  // tft.drawRGBBitmap(165, 50, epd_bitmap_partly_cloudy_day70x70, 70, 70);
-  // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_fog70x70, 70, 70);
-
-  tft.drawRGBBitmap(165, 50, epd_bitmap_Thunderstorms70x70, 70, 70);
-*/
-  // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast_snow70x70 , 70, 70);
-  // tft.drawRGBBitmap(165, 50, epd_bitmap_overcast70x70 , 70, 70);
-
-  // tft.drawRGBBitmap(150, 60, epd_bitmap_Extreme_Rain50x50, 50, 50);
-
-  // tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
-
-  // tft.drawBitmap(2, 100, Clear_Day_bits128x128, 128, 128, WHITE);
-  //   tft.drawBitmap(2, 30, nabbyBW180x297, 180, 297, WHITE);
-  //  sets initial emotion to be neutral
-  // eyes.setEmotion(MOOD_NEUTRAL);
 
   Serial.println("end of setup()");
 }
 
-void moodSwitch(void)
-{
-  // Switch through built-in moods
-  // static const MoodData moods[] = {MOOD_NEUTRAL, MOOD_HAPPY, MOOD_ANGRY, MOOD_SAD, MOOD_WINK};
-  // const int numMoods = sizeof(moods)/sizeof(moods[0]);
-  // moodIndex = (moodIndex + 1) % numMoods;
 
-  // eyes.setEmotion(moods[moodIndex]);
-  // eyes.lookAt(random(-30, 31), random(-20, 21));
-
-  // lastMoodSwitch = millis();
-  // moodSwitchInterval = random(5000, 8000);
-
-  static int stage = 0;
-  stage++;
-  if (stage > 3)
-    stage = 0;
-
-  switch (stage)
-  {
-  case 0:
-    // 1. Standard Symmetric Mood
-    eyes.setEmotion(MOOD_NEUTRAL);
-    // Serial.println("Mood: (Neutral,Neutral)");
-    break;
-
-  case 4:
-    // 2. Asymmetric Mood: The "Wink"
-    // Left eye stays Neutral, Right eye uses our new Closed struct
-    eyes.setEmotion(MOOD_NEUTRAL, MOOD_WINK);
-    // Serial.println("Mood: (Neutral,Wink)");
-    break;
-
-  case 1:
-    eyes.setEmotion(MOOD_ANGRY);
-    // Serial.println("Mood: (ANGRY,ANGRY)");
-    // Make the robot look "Confused" (Happy Left, Sad Right)
-    //    eyes.setEmotion(MOOD_HAPPY, MOOD_SAD);
-    //    Serial.println("Mood: (Happy,Sad) = confused");
-    break;
-
-  case 2:
-    eyes.setEmotion(MOOD_NEUTRAL);
-    // Serial.println("Mood: (Neutral,Neutral)");
-    break;
-
-  case 3:
-    eyes.setEmotion(MOOD_SAD);
-    // Serial.println("Mood: (Sad,Sad)");
-    break;
-  }
-}
-
-int i = 0;
 char c;
 
 void loop()
@@ -323,11 +303,14 @@ void loop()
   static unsigned long lastChange = 0;
   static unsigned char toggle = 0;
 
-  if (millis() - lastChange > 3000)
+  if (millis() - lastChange > 60000)
   {
     lastChange = millis();
 
-    moodSwitch(); // Cycle moods
+    get_weather_data(); // get the weather data from the open-meteo API
+
+    weathertext();
+    weathericons();
 
     if (toggle == 0)
     {

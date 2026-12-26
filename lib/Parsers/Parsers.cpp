@@ -7,6 +7,7 @@
 #include "Parsers.h"
 #include <AsyncUDP.h>
 
+#include <Weather.h>
 
 extern String version;
 
@@ -15,7 +16,9 @@ void printParserCommands(void)
   Serial.print("\n   ===> Commands:\n");
   Serial.print("      /inf      --- shows version\n");
   Serial.print("      /hlp      --- print commands\n");
+  Serial.print("      /gwh      --- get weather data\n");
   Serial.print("      /mvp,x,x  --- dummy command\n");
+  Serial.print("      /mod,m,d  --- Set mood temporarily(mood,day)\n");
 }
 
 /**************************************************************************/
@@ -42,6 +45,72 @@ String multipleVariableParser(char **values, int valueCount, bool udppackets)
   }
   return ("MVP is done   ");
 }
+
+/**************************************************************************/
+/*
+   Parser for setting temporarily the mood command.
+
+    NOTE:
+    - On serial stream set mood on display
+    - On UDP stream: will set mood on display
+*/
+/**************************************************************************/
+extern int weather_code_array[4];
+extern int is_day_array[4];
+extern void weathericons(void);
+
+String setMoodParser(char **values, int valueCount, bool udppackets)
+{
+  Serial.println("   ===> setMoodParser:");
+
+    int ii, jj;
+    sscanf(values[1], "%d", &ii);
+    sscanf(values[2], "%d", &jj);
+
+    if (ii>=0 && ii<=99 && jj>=0 && jj<=1)
+    {
+    weather_code_array[0] = ii;
+    weather_code_array[1] = ii;
+    weather_code_array[2] = ii;
+    is_day_array[0] = jj;
+    is_day_array[1] = jj;
+    is_day_array[2] = jj;
+
+    weathericons();
+    }
+else
+    {
+        Serial.printf("Invalid mood or day value: %d, %d\n", ii, jj);
+    }
+  return ("MOD is done   ");
+}
+
+/**************************************************************************/
+/*
+    Parser for the getWeatherData command
+
+    NOTE:
+    - On serial stream will print the weather data
+    - On UDP stream: will return weather data
+*/
+/**************************************************************************/
+String getWeatherData(char **values, int valueCount, bool udppackets)
+{
+  char buffer[100];
+  if (valueCount > 1)
+    Serial.print("   ===> getWeatherData does not accept parameters.");
+  else
+  {
+    if (!udppackets)
+    {
+     Serial.printf("\nHumidity: %.1f%%\n", humidity_array[0]);
+     Serial.printf("Time: %s\n", current_date_time.c_str());
+    }
+  }
+  snprintf(buffer, 100, "Nabby-tiny Software version: {%s}   [INF done]", version.c_str());
+  return (buffer);
+}
+
 
 /**************************************************************************/
 /*

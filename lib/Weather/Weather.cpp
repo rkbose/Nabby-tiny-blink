@@ -25,6 +25,7 @@ String humidity;
 String is_day;
 String weather_code;
 String rain;
+String current_date_time;
 //String weather_description;
 
 float temperature_array[4];
@@ -170,10 +171,10 @@ void get_weather_data()
   */
         // https://api.open-meteo.com/v1/forecast?latitude=52.437&longitude=4.639&hourly=temperature_2m,weather_code&current=temperature_2m,is_day,rain&timezone=Europe%2FBerlin&forecast_days=1
         // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&forecast_days=1&hourly=&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day
-        // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day&forecast_minutely_15=4
+        // https://api.open-meteo.com/v1/forecast?latitude=52.4336&longitude=4.6422&minutely_15=temperature_2m,relative_humidity_2m,rain,weather_code,is_day&&timezone=Europe%2FBerlinforecast_minutely_15=4
         String url = String("http://api.open-meteo.com/v1/forecast?latitude=" + latitude +
                             "&longitude=" + longitude +
-                            "&minutely_15=rain,temperature_2m" + ",relative_humidity_2m,rain,weather_code,is_day&forecast_minutely_15=4");
+                            "&minutely_15=rain,temperature_2m" + ",relative_humidity_2m,rain,weather_code,is_day&timezone=Europe%2FBerlin&forecast_minutely_15=4");
         http.begin(url);
         int httpCode = http.GET(); // Make the GET request
 
@@ -183,17 +184,15 @@ void get_weather_data()
             if (httpCode == HTTP_CODE_OK)
             {
                 String payload = http.getString();
-                Serial.printf("Weather Code: %d\n", weather_code);
-                Serial.println("Request information :");
-                // Serial.println(payload);
+              //  Serial.println(payload);
 
                 // Parse the JSON to extract the time
                 JsonDocument doc;
                 DeserializationError error = deserializeJson(doc, payload);
                 if (!error)
                 {
-                    // current_date_time = String(doc["current"]["time"]);
-                    // Serial.printf("Current_Datetime: %s\n", current_date_time.c_str());
+                      current_date_time = String(doc["minutely_15"]["time"]);
+                      Serial.printf("Current_Datetime: %s\n", current_date_time.c_str());
                     //  Split the datetime into date and time
                     // int splitIndex = current_date_time.indexOf('T');
                     // current_date = current_date_time.substring(0, splitIndex);
@@ -205,7 +204,7 @@ void get_weather_data()
                     convertStr2FloatArray(temperature.c_str(), temperature_array, 4);
 
                     humidity = String(doc["minutely_15"]["relative_humidity_2m"]);
-                    Serial.printf("Humidity: %s %%\n", humidity.c_str());
+                    Serial.printf("\nHumidity: %s %%\n", humidity.c_str());
                     convertStr2FloatArray(humidity.c_str(), humidity_array, 4);
 
                     rain = String(doc["minutely_15"]["rain"]);

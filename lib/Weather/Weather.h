@@ -14,6 +14,8 @@ extern float rain_array[4];
 extern int weather_code_array[4];
 extern int is_day_array[4];
 
+extern String current_date_time;
+
 extern const char degree_symbol[4];
 
 #endif

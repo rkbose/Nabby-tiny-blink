@@ -18,12 +18,26 @@ struct MoodData {
     float radius;
 };
 
-// Preset Moods - You can add more here 
-const MoodData MOOD_NEUTRAL     = {0, 0, 0, 15, 40};
-const MoodData MOOD_ANGRY       = {0, 0, 37, 15, 40};
-const MoodData MOOD_SAD         = {0, 0, -37, 15, 40};
+// Preset Moods:  Topheight, Bottomheight, Tilt, PupilsSize, Eyesize) 
+const MoodData MOOD_NEUTRAL_L     = {0, 0, 0, 15, 38};
+const MoodData MOOD_NEUTRAL_R     = {0, 0, 0, 15, 38};
 
-const MoodData MOOD_WINK        = {0, 35, 25, 0, 40};
-const MoodData MOOD_HAPPY       = {0, 40, 0, 15, 40};
+const MoodData MOOD_ANGRY_L      = {0, 13, 39, 20, 42}; // {0, 0, 37, 15, 40};
+const MoodData MOOD_ANGRY_R      = {0, 13, 39, 20, 42}; // {0, 0, 37, 15, 40};
+
+const MoodData MOOD_SAD_L         = {16, 25, -12, 15, 42}; // {0, 0, -37, 15, 40};
+const MoodData MOOD_SAD_R         = {16, 25, -12, 15, 42}; // {0, 0, -37, 15, 40};
+
+const MoodData MOOD_WINK_L       = {0, 35, 25, 15, 38};
+const MoodData MOOD_WINK_R       = {0, 35, 25, 5, 20};
+
+const MoodData MOOD_HAPPY_L      = {0, 40, 0, 15, 42};   //{0, 40, 0, 15, 40};
+const MoodData MOOD_HAPPY_R      = {0, 40, 0, 15, 42};   //{0, 40, 0, 15, 40};
+
+const MoodData MOOD_SUSPICIOUS_L  = {34, 28, 0, 15, 42};
+const MoodData MOOD_SUSPICIOUS_R  = {34, 28, 0, 15, 42};
+
+const MoodData MOOD_CONFUSED_L    = {0, 0, 0, 10, 38}; //{0, 0, 0, 15, 40}; // Placeholder for a confused mood
+const MoodData MOOD_CONFUSED_R    = {0, 17, 0, 17, 38}; //{0, 0, 0, 15, 40}; // Placeholder for a confused mood
 
 #endif
