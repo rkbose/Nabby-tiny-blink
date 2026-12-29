@@ -1,13 +1,10 @@
 //
 // Nabby-tiny-blink ESP32 based by RKB
-
-//
 // Copyright 2022, Raj Bose
 //
 // This file is part of Nabby-tiny.
 // Nabby-tiny is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 // Nabby-tiny is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-// You should have received a copy of the GNU General Public License along with Nabby-tiny. If not, see <https://www.gnu.org/licenses/>.
 //
 
 #include <HardwareSerial.h>
@@ -23,7 +20,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "26Dec2026"
+#define VERSION "29Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -61,9 +58,9 @@ GFXcanvas1 canvas(240, 120); // Create a canvas for drawing graphics
 GrobotEyes eyes(WHITE, BLACK);
 // GrobotEyes eyes(0x97E0, 0x0000);
 
-//uint32_t lastMoodSwitch = 0;
-//uint32_t moodSwitchInterval = 5000;
-//int moodIndex = 0; // using a consistent index name
+// uint32_t lastMoodSwitch = 0;
+// uint32_t moodSwitchInterval = 5000;
+// int moodIndex = 0; // using a consistent index name
 
 // Initialize the command parsers using the start, end, delimiting characters
 // A seperate parser is instantiated for UDP. This is strictly not neccesry, but had advantages like:
@@ -146,13 +143,71 @@ void weathertext(void)
   tft.printf("%.2fmm", rain_array[2]);
 }
 
+void setWeatherEmotion(int weatherCode)
+{
+  switch (weatherCode)
+  {
+  case 0:
+    eyes.setEmotion(MOOD_HAPPY_L, MOOD_HAPPY_R);
+    break;
+  case 1:
+  case 2:
+  case 3:
+  case 71:
+  case 72:
+  case 73:
+  case 74:
+  case 75:
+  case 76:
+  case 77:
+    eyes.setEmotion(MOOD_NEUTRAL_L, MOOD_NEUTRAL_R);
+    break;
+
+  case 45:
+  case 46:
+  case 47:
+  case 48:
+  case 51:
+  case 52:
+  case 53:
+  case 54:
+  case 55:
+  case 56:
+  case 57:
+  case 61:
+  case 62:
+  case 63:
+  case 64:
+  case 65:
+  case 66:
+  case 67:
+  case 80:
+  case 81:
+  case 82:
+  case 85:
+  case 86:
+  case 95:
+  case 96:
+  case 97:
+  case 98:
+  case 99:
+    eyes.setEmotion(MOOD_ANGRY_L, MOOD_ANGRY_R);
+    break;
+
+  default:
+    eyes.setEmotion(MOOD_CONFUSED_L, MOOD_CONFUSED_R);
+    break;
+  }
+}
 
 void weathericons(void)
 {
   // Draw weather icons based on weather codes
-  for (int i = 2; i >= 0; i--)
+  for (int i = 0; i < 3; i++)
   {
-   // Serial.printf("Weather code for position %d: %d\n", i, weather_code_array[i]);
+    // Serial.printf("Weather code for position %d: %d\n", i, weather_code_array[i]);
+    if (i == 0)
+      setWeatherEmotion(weather_code_array[0]);
 
     int x = i * 80 + 2;
     int y = 60;
@@ -162,7 +217,7 @@ void weathericons(void)
     case 0:
       eyes.setEmotion(MOOD_HAPPY_L, MOOD_HAPPY_R);
 
-     if (is_day_array[i] == 1)
+      if (is_day_array[i] == 1)
       {
         tft.drawRGBBitmap(x, y, epd_bitmap_Clear_day70x70, 70, 70);
       }
@@ -247,9 +302,9 @@ void weathericons(void)
     default:
       tft.fillRect(x, y, 70, 70, BLACK);
       eyes.setEmotion(MOOD_CONFUSED_L, MOOD_CONFUSED_R);
-      tft.fillTriangle(x + 35, y+25,   x+25, y+45,   x+45, y+45, RED);
-      tft.drawLine(x+10, y+10, x+60, y+60, RED);
-      tft.drawLine(x+10, y+60, x+60, y+10, RED);
+      tft.fillTriangle(x + 35, y + 25, x + 25, y + 45, x + 45, y + 45, RED);
+      tft.drawLine(x + 10, y + 10, x + 60, y + 60, RED);
+      tft.drawLine(x + 10, y + 60, x + 60, y + 10, RED);
       break;
     }
   }
@@ -277,8 +332,8 @@ void setup()
   // gpio_set_drive_capability(GPIO_NUM_22, GPIO_DRIVE_CAP_2); // Set GPIO22 drive capability to default (medium)
   //  gpio_set_drive_cOTA_0 and OTA_1, apability(GPIO_NUM_23, GPIO_DRIVE_CAP_2); // Set GPIO23 drive capability to default (medium)
 
-  pinMode(LED_BUILTIN, OUTPUT); // GPIO2 is connected to the on-board LED on the XIAO ESP32C6 board
-  // pinMode(21, OUTPUT);          // GPIO21 is connected to the external LED connected to the XIAO ESP32C6 board
+  // pinMode(LED_BUILTIN, OUTPUT); // GPIO2 is connected to the on-board LED on the XIAO ESP32C6 board
+  //  pinMode(21, OUTPUT);          // GPIO21 is connected to the external LED connected to the XIAO ESP32C6 board
 
   pinMode(A0, INPUT); // Configure A0 as ADC input for Battery measurement
 
@@ -295,7 +350,6 @@ void setup()
   Serial.println("end of setup()");
 }
 
-
 char c;
 
 void loop()
@@ -311,19 +365,20 @@ void loop()
 
     weathertext();
     weathericons();
-
-    if (toggle == 0)
-    {
-      digitalWrite(LED_BUILTIN, HIGH);
-      // digitalWrite(21, HIGH);
-      toggle = 1;
-    }
-    else
-    {
-      digitalWrite(LED_BUILTIN, LOW);
-      // digitalWrite(21, LOW);
-      toggle = 0;
-    }
+    /*
+        if (toggle == 0)
+        {
+          digitalWrite(LED_BUILTIN, HIGH);
+          // digitalWrite(21, HIGH);
+          toggle = 1;
+        }
+        else
+        {
+          digitalWrite(LED_BUILTIN, LOW);
+          // digitalWrite(21, LOW);
+          toggle = 0;
+        }
+          */
     uint32_t Vbatt = 0;
     for (int ii = 0; ii < 16; ii++)
     {

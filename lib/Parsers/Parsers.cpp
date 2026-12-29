@@ -1,7 +1,7 @@
 // This file is part of Nabby-tiny.
 // Nabby-tiny is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 // Nabby-tiny is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-// You should have received a copy of the GNU General Public License along with Nabby-tiny. If not, see <https://www.gnu.org/licenses/>.
+//
 
 #include <HardwareSerial.h>
 #include "Parsers.h"
@@ -66,8 +66,9 @@ String setMoodParser(char **values, int valueCount, bool udppackets)
     int ii, jj;
     sscanf(values[1], "%d", &ii);
     sscanf(values[2], "%d", &jj);
+    Serial.printf("valueCount = %d\n", valueCount);
 
-    if (ii>=0 && ii<=99 && jj>=0 && jj<=1)
+    if (ii>=0 && ii<=99 && jj>=0 && jj<=1 && valueCount==3)
     {
     weather_code_array[0] = ii;
     weather_code_array[1] = ii;

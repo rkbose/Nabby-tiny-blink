@@ -1,7 +1,6 @@
 // This file is part of Nabby-tiny.
 // Nabby-tiny is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 // Nabby-tiny is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-// You should have received a copy of the GNU General Public License along with Nabby-tiny. If not, see <https://www.gnu.org/licenses/>.
 //
 // Animation_config.h is based on GRobot_Animations library originally created by Tanmay Wankar. https://github.com/tanmaywankar/Grobot_Animations.
 // GRobot_Animations is licensed under the MIT License.  See the LICENSE file for details.
@@ -150,6 +149,7 @@ void GrobotEyes::renderEmotions(GFXcanvas1 &canvas)
   // drawing actual eyes
   drawEye(canvas, centerX - (int)(eyeOffset * scale), centerY, (int)(currentL.pR * scale), (int)(currentL.eyeRadius * scale), (int)(currentL.topH * scale), (int)(currentL.botH * scale), (int)(currentL.tilt * scale), true);
   drawEye(canvas, centerX + (int)(eyeOffset * scale), centerY, (int)(currentR.pR * scale), (int)(currentR.eyeRadius * scale), (int)(currentR.topH * scale), (int)(currentR.botH * scale), (int)(currentR.tilt * scale), false);
+//
 
   // 1. Calculate the center position of the sprite on the physical screen
   int screenXAnchor = (PHYSICAL_SCREEN_WIDTH - canvas.width()) / 2;
