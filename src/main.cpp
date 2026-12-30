@@ -20,7 +20,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "29Dec2026"
+#define VERSION "30Dec2026"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -124,6 +124,8 @@ void handleUdp()
 
 void weathertext(void)
 {
+  tft.fillRect(0,0,240,55,BLACK);
+
   tft.setTextSize(2);
   tft.setTextColor(WHITE, BLACK);
 
@@ -316,6 +318,17 @@ void setup()
   Serial.begin(115200); // debug interface
   Serial.print("\nNabby-tiny-blink is starting\n");
 
+  tft.init(SCREEN_WIDTH, SCREEN_HEIGHT);
+  tft.fillScreen(BLACK);
+  tft.setRotation(2);
+  tft.setTextSize(2);
+  tft.setTextColor(WHITE, BLACK);
+  tft.setCursor(25, WEATHER_TEXT_Y2);
+  tft.printf("NABBY WEATHER\n");
+
+
+
+
   connectWifi(); // connect to WiFi access point
                  //  delay(2000);
 
@@ -337,11 +350,7 @@ void setup()
 
   pinMode(A0, INPUT); // Configure A0 as ADC input for Battery measurement
 
-  tft.init(SCREEN_WIDTH, SCREEN_HEIGHT);
-  tft.fillScreen(BLACK);
-  tft.setRotation(0);
-  tft.setTextSize(2);
-  tft.setTextColor(WHITE, BLACK);
+
 
   get_weather_data(); // get the weather data from the open-meteo API
   weathertext();
