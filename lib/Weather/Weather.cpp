@@ -38,87 +38,7 @@ int is_day_array[4];
 //String temperature_unit = "";
 char degree_symbol[4] = "\u00B0C";
 
-/*
-  WMO Weather interpretation codes (WW)- Code	Description
-  0	Clear sky
-  1, 2, 3	Mainly clear, partly cloudy, and overcast
-  45, 48	Fog and depositing rime fog
-  51, 53, 55	Drizzle: Light, moderate, and dense intensity
-  56, 57	Freezing Drizzle: Light and dense intensity
-  61, 63, 65	Rain: Slight, moderate and heavy intensity
-  66, 67	Freezing Rain: Light and heavy intensity
-  71, 73, 75	Snow fall: Slight, moderate, and heavy intensity
-  77	Snow grains
-  80, 81, 82	Rain showers: Slight, moderate, and violent
-  85, 86	Snow showers slight and heavy
-  95 *	Thunderstorm: Slight or moderate
 
-
-void get_weather_data()
-{float temperature_array[4];
-    if (WiFi.status() == WL_CONNECTED)
-  96, 99 *	Thunderstorm with slight and heavy hail
-
-0            -> clear
-1..2         -> partly-cloudy
-3            -> cloudy
-45..48       -> fog
-51..67       -> rain
-71..86       -> snow
-80..82       -> showers
-95..99       -> thunderstorm
-
-Clear
-Partly cloudy
-Cloudy
-Fog
-
-
-void get_weather_data()
-{float temperature_array[4];
-    if (WiFi.status() == WL_CONNECTED)
-Drizzle
-Rain
-Snow
-Showers
-Snow showers
-Thunderstorm
-Thunderstorm hail
-
-0 	Clear sky 	                        Clear        	☀️
-1 	Mainly clear 	                    Partly Cloudy 	🌤️
-2 	Partly cloudy 	                    Partly Cloudy 	⛅
-3 	Overcast 	                        Cloudy       	☁️
-45 	Fog 	                            Fog 	        🌫️
-48 	Depositing rime fog                 Fog             🌫️
-51 	Drizzle: Light intensity 	        Drizzle         🌦️
-53 	Drizzle: Moderate intensity	        Drizzle         🌦️
-55 	Drizzle: Dense intensity 	        Drizzle         🌧️
-56 	Freezing drizzle: Light 	        Freezing Rain 	🌧️❄️
-57 	Freezing drizzle: Dense 	        Freezing Rain 	🌧️❄️
-61 	Rain: Slight intensity 	            Rain            🌧️
-63 	Rain: Moderate intensity 	        Rain            🌧️
-65 	Rain: Heavy intensity 	            Rain            🌧️
-66 	Freezing rain: Light 	            Freezing Rain 	🌧️❄️
-67 	Freezing rain: Heavy 	            Freezing Rain 	🌧️❄️
-71 	Snow fall: Slight intensity         Snow            🌨️
-73 	Snow fall: Moderate intensity       Snow            🌨️
-75 	Snow fall: Heavy intensity 	        Snow            🌨️
-77 	Snow grains 	                    Snow            🌨️
-80 	Rain showers: Slight 	            Showers         🌦️
-81 	Rain showers: Moderate 	            Showers         🌧️
-82 	Rain showers: Violent 	            Showers         🌧️
-85 	Snow showers: Slight 	            Snow Showers 	🌨️
-86 	Snow showers: Heavy 	            Snow Showers 	🌨️
-95 	Thunderstorm: Slight or moderate    Thunderstorm 	⛈️
-96 	Thunderstorm with slight hail       Thunderstorm 	⛈️
-99 	Thunderstorm with heavy hail        Thunderstorm
-
-
-void get_weather_data()
-{float temperature_array[4];
-    if (WiFi.status() == WL_CONNECTED)
-*/
 
 void convertStr2FloatArray(const char *str, float *arr, size_t arrSize)
 {
@@ -192,7 +112,7 @@ void get_weather_data()
                 if (!error)
                 {
                       current_date_time = String(doc["minutely_15"]["time"]);
-                      Serial.printf("Current_Datetime: %s\n", current_date_time.c_str());
+                      Serial.printf("\nCurrent_Datetime: %s\n", current_date_time.c_str());
                     //  Split the datetime into date and time
                     // int splitIndex = current_date_time.indexOf('T');
                     // current_date = current_date_time.substring(0, splitIndex);

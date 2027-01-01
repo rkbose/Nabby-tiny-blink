@@ -20,7 +20,7 @@
 
 #include <Nabby.h>
 
-#define VERSION "30Dec2026"
+#define VERSION "01Jan2027"
 String version;
 
 #include <Adafruit_GFX.h>
@@ -38,12 +38,17 @@ String version;
 #define SCREEN_WIDTH 240
 #define SCREEN_HEIGHT 240
 
+#define BATT_MIN 3.3 // calibration value for minimum battery voltage
+#define BATT_MAX 4.2 // calibration value for maximum battery voltage
+#define BAR_POS 220  // position of the battery bar
+
 #define BLACK 0x0000
 #define WHITE 0xFFFF
 #define RED 0xF800
 #define GREEN 0x07E0
 #define BLUE 0x001F
 #define YELLOW 0xFFE0
+#define ORANGE 0xFD20
 #define CYAN 0x07FF
 #define MAGENTA 0xF81F
 #define TFT_GREY 0x5AEB
@@ -119,27 +124,28 @@ void handleUdp()
   }
 }
 
+
 #define WEATHER_TEXT_Y1 5
 #define WEATHER_TEXT_Y2 35
 
 void weathertext(void)
 {
-  tft.fillRect(0,0,240,55,BLACK);
+  tft.fillRect(0, 0, 240, 55, BLACK);
 
   tft.setTextSize(2);
   tft.setTextColor(WHITE, BLACK);
 
-  tft.setCursor(0, WEATHER_TEXT_Y1);
+  tft.setCursor(10, WEATHER_TEXT_Y1);
   tft.printf("%.1fC", temperature_array[0]);
   tft.setCursor(0, WEATHER_TEXT_Y2);
   tft.printf("%.2fmm", rain_array[0]);
 
-  tft.setCursor(77, WEATHER_TEXT_Y1);
+  tft.setCursor(90, WEATHER_TEXT_Y1);
   tft.printf("%.1fC", temperature_array[1]);
-  tft.setCursor(77, WEATHER_TEXT_Y2);
+  tft.setCursor(80, WEATHER_TEXT_Y2);
   tft.printf("%.2fmm", rain_array[1]);
 
-  tft.setCursor(164, WEATHER_TEXT_Y1);
+  tft.setCursor(174, WEATHER_TEXT_Y1);
   tft.printf("%.1fC", temperature_array[2]);
   tft.setCursor(164, WEATHER_TEXT_Y2);
   tft.printf("%.2fmm", rain_array[2]);
@@ -204,7 +210,9 @@ void setWeatherEmotion(int weatherCode)
 
 void weathericons(void)
 {
-  // Draw weather icons based on weather codes
+  tft.fillRect(0, 55, SCREEN_WIDTH, SCREEN_HEIGHT - 55, BLACK); // Clear the display area for weather icons
+
+  // Draw weather icons based on weather codes,
   for (int i = 0; i < 3; i++)
   {
     // Serial.printf("Weather code for position %d: %d\n", i, weather_code_array[i]);
@@ -322,12 +330,11 @@ void setup()
   tft.fillScreen(BLACK);
   tft.setRotation(2);
   tft.setTextSize(2);
-  tft.setTextColor(WHITE, BLACK);
-  tft.setCursor(25, WEATHER_TEXT_Y2);
+  tft.setTextColor(GREEN, BLACK);
+  tft.setCursor(50, 20);
   tft.printf("NABBY WEATHER\n");
 
-
-
+  tft.drawBitmap(40, 50, nabbyBW180x297, 180, 297, WHITE); // Draw the Nabby image on the TFT display
 
   connectWifi(); // connect to WiFi access point
                  //  delay(2000);
@@ -338,9 +345,11 @@ void setup()
   dcp_ser.addParser("mvp", multipleVariableParser);
   dcp_ser.addParser("mod", setMoodParser);
   dcp_ser.addParser("gwh", getWeatherData);
+  dcp_ser.addParser("gbt", getBattery);
   printParserCommands();
 
   dcp_udp.addParser("inf", getInfo);
+  dcp_udp.addParser("gbt", getBattery);
 
   // gpio_set_drive_capability(GPIO_NUM_22, GPIO_DRIVE_CAP_2); // Set GPIO22 drive capability to default (medium)
   //  gpio_set_drive_cOTA_0 and OTA_1, apability(GPIO_NUM_23, GPIO_DRIVE_CAP_2); // Set GPIO23 drive capability to default (medium)
@@ -350,8 +359,6 @@ void setup()
 
   pinMode(A0, INPUT); // Configure A0 as ADC input for Battery measurement
 
-
-
   get_weather_data(); // get the weather data from the open-meteo API
   weathertext();
   weathericons();
@@ -360,6 +367,8 @@ void setup()
 }
 
 char c;
+float Vbattf = 0.0; // Battery voltage in volts
+int barWidth = 0;   // Width of the battery bar based on voltage
 
 void loop()
 {
@@ -374,7 +383,7 @@ void loop()
 
     weathertext();
     weathericons();
-    /*
+    /* // ESP32C3 does not have built-in LED
         if (toggle == 0)
         {
           digitalWrite(LED_BUILTIN, HIGH);
@@ -393,16 +402,27 @@ void loop()
     {
       Vbatt += analogReadMilliVolts(A0); // Read and accumulate ADC voltage
     }
-    float Vbattf = 2 * Vbatt / 16 / 1000.0; // Adjust for 1:2 divider and convert to volts
+    Vbattf = 2 * Vbatt / 16 / 1000.0; // Adjust for 1:2 divider and convert to volts
 
-#define BATT_MIN 3.3
-#define BATT_MAX 4.2
-    int barWidth = ((Vbattf - BATT_MIN) / (BATT_MAX - BATT_MIN)) * (SCREEN_WIDTH - 10); // Calculate the width of the battery bar based on voltage
+    barWidth = ((Vbattf - BATT_MIN) / (BATT_MAX - BATT_MIN)) * (SCREEN_WIDTH - 15); // Calculate the width of the battery bar based on voltage
+    if (barWidth < 0)
+      barWidth = 0;
+    else if (barWidth > SCREEN_WIDTH - 15)
+      barWidth = SCREEN_WIDTH - 15;
 
-    // Serial.printf("Battery Voltage: %.3f V   %d\n", Vbattf, barWidth);              // Output voltage to 3 decimal places
+    tft.fillRect(5, BAR_POS - 1, SCREEN_WIDTH - 10, SCREEN_HEIGHT - BAR_POS, BLACK); // Clear the battery bar area
+
+    if (barWidth < 50)
+      tft.fillRect(5, BAR_POS - 1, barWidth, SCREEN_HEIGHT - BAR_POS, RED); // Draw the battery bar based on voltage
+    else if (barWidth < 100)
+      tft.fillRect(5, BAR_POS - 1, barWidth, SCREEN_HEIGHT - BAR_POS, ORANGE); // Draw the battery bar based on voltage
+    else
+      tft.fillRect(5, BAR_POS - 1, barWidth, SCREEN_HEIGHT - BAR_POS, GREEN); // Draw the battery bar based on voltage
+
+    Serial.printf("Battery Voltage: %.3fV   %.0f%%\n", Vbattf, 100.0*barWidth/240.0); // Output voltage to 3 decimal places
   }
-  // This calculates physics AND pushes the sprite to the physical screen
-  eyes.renderEmotions(canvas);
+
+  eyes.renderEmotions(canvas); // Calculate physics AND pushes the Eyes to the physical screen
 
   while (Serial.available() > 0)
   {

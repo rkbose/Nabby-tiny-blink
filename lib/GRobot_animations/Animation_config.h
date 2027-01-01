@@ -23,7 +23,7 @@
 
 // Position the canvas will be rendered on the screen
 #define CANVAS_POSITION_X 0
-#define CANVAS_POSITION_Y 120
+#define CANVAS_POSITION_Y 110 // was 120
 
 //if you want a rectangle border around the eyes, set this to true.  If false, no border will be drawn.
 #define RECTANGLE_BORDER false

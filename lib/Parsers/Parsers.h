@@ -13,5 +13,6 @@ String setMoodParser(char **values, int valueCount, bool udppackets);
 String getInfo(char **values, int valueCount, bool udppackets);
 String printHelp(char **values, int valuecount, bool udppackets);
 String getWeatherData(char **values, int valuecount, bool udppackets);
+String getBattery(char **values, int valuecount, bool udppackets);
 
 #endif
